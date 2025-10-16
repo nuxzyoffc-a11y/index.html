@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playlist By Nuxzy</title>
+<style>
+  :root {
+    --bg: #070b0e;
+    --card: rgba(17, 25, 31, 0.8);
+    --accent: #00ffc8;
+    --accent-glow: 0 0 15px rgba(0,255,200,0.4);
+    --text: #e5edf2;
+    --muted: #9aa8b3;
+    --radius: 20px;
+    font-family: 'Poppins', system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top left, #0d1216, #050608);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .player {
+    width: min(900px, 94%);
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    padding: 30px;
+    animation: fadeIn 0.8s ease;
+  }
+
+  @keyframes fadeIn { from {opacity:0; transform:translateY(20px);} to {opacity:1; transform:translateY(0);} }
+
+  .now-playing {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+
+  .cover {
+    width: 40%;
+    max-width: 200px;
+    aspect-ratio: 1/1;
+    margin: 0 auto;
+    border-radius: var(--radius);
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    box-shadow: var(--accent-glow);
+  }
+
+  .info {
+    text-align: center;
+  }
+
+  .title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .artist {
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 12px;
+  }
+
+  .btn {
+    background: rgba(255,255,255,0.06);
+    border: none;
+    border-radius: 50%;
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--text);
+  }
+
+  .btn:hover {
+    background: rgba(255,255,255,0.1);
+    transform: scale(1.05);
+  }
+
+  .btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .seekbar {
+    margin-top: 14px;
+  }
+
+  .seekbar input {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent) 0%, rgba(255,255,255,0.1) 0%);
+    outline: none;
+    transition: background 0.1s ease;
+  }
+
+  .seekbar input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #0a141a;
+    box-shadow: 0 0 8px rgba(0,255,200,0.4);
+  }
+
+  .time {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .playlist {
+    background: rgba(255,255,255,0.04);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .playlist h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    color: var(--accent);
+  }
+
+  .track {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .track:hover {
+    background: rgba(255,255,255,0.06);
+  }
+
+  .track.active {
+    background: linear-gradient(90deg, rgba(0,255,200,0.15), rgba(255,255,255,0.05));
+    box-shadow: inset 0 0 0 1px rgba(0,255,200,0.2);
+  }
+
+  .track .index {
+    font-weight: 600;
+    color: var(--muted);
+    width: 26px;
+  }
+
+  .track .tmeta {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .tmeta .t-title {
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tmeta .t-artist {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 850px) {
+    .player {
+      grid-template-columns: 1fr;
+      padding: 20px;
+    }
+    .cover {
+      width: 50%;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="player">
+    <div class="now-playing">
+      <div class="cover" id="cover" style="background-image:url('https://img1.pixhost.to/images/9433/651353716_encore.jpg');"></div>
+
+      <div class="info">
+        <div class="title" id="title">Judul Lagu</div>
+        <div class="artist" id="artist">Artis</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="prev">
+          <svg viewBox="0 0 24 24"><path d="M6 6v12M18 6l-8 6 8 6z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button class="btn" id="play">
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M5 3v18l15-9z" fill="currentColor"/></svg>
+          <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+        </button>
+
+        <button class="btn" id="next">
+          <svg viewBox="0 0 24 24"><path d="M18 6v12M6 6l8 6-8 6z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="seekbar">
+        <input type="range" id="seek" value="0" min="0" max="100">
+        <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+      </div>
+    </div>
+
+    <div class="playlist">
+      <h2>PlayList Nuxzy</h2>
+      <div id="tracks"></div>
+    </div>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+<script>
+const tracks = [
+  { src: "https://raw.githubusercontent.com/NdikzDatabase/Database/main/Database/1760513381302-0p7qpy.mpeg", title: "Daddy's Home", artist: "🎧" },
+  { src: "https://raw.githubusercontent.com/NdikzDatabase/Database/main/Database/1760514423256-ao0qp4.mpeg", title: "Best Friend", artist: "🎧" },
+  { src: "https://raw.githubusercontent.com/NdikzDatabase/Database/main/Database/1760514609028-i9mln0.mpeg", title: "Somebody's Pleasure", artist: "🎧" },
+  { src: "https://raw.githubusercontent.com/NdikzDatabase/Database/main/Database/1760514893359-52p97y.mpeg", title: "I Wanna Be Yours", artist: "🎧" },
+  { src: "https://raw.githubusercontent.com/NdikzDatabase/Database/main/Database/1760515180618-bl9r63.mpeg", title: "Can I Be Him", artist: "🎧" }
+];
+
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const playIcon = document.getElementById("playIcon");
+const pauseIcon = document.getElementById("pauseIcon");
+const nextBtn = document.getElementById("next");
+const prevBtn = document.getElementById("prev");
+const titleEl = document.getElementById("title");
+const artistEl = document.getElementById("artist");
+const seek = document.getElementById("seek");
+const cur = document.getElementById("cur");
+const dur = document.getElementById("dur");
+const trackContainer = document.getElementById("tracks");
+
+let current = 0;
+let playing = false;
+let dragging = false;
+
+function formatTime(sec) {
+  if (!sec || isNaN(sec)) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60).toString().padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function renderList() {
+  trackContainer.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const div = document.createElement("div");
+    div.className = "track";
+    div.dataset.i = i;
+    div.innerHTML = `<div class="index">${i+1}</div>
+                     <div class="tmeta"><div class="t-title">${t.title}</div>
+                     <div class="t-artist">${t.artist}</div></div>`;
+    div.addEventListener("click", ()=>loadTrack(i,true));
+    trackContainer.appendChild(div);
+  });
+}
+renderList();
+
+function loadTrack(i, play=false) {
+  current = i;
+  const tr = tracks[i];
+  audio.src = tr.src;
+  titleEl.textContent = tr.title;
+  artistEl.textContent = tr.artist;
+  document.querySelectorAll(".track").forEach(el => el.classList.remove("active"));
+  document.querySelector(`.track[data-i="${i}"]`).classList.add("active");
+  if (play) start();
+}
+
+function start() {
+  audio.play();
+  playing = true;
+  playIcon.style.display="none";
+  pauseIcon.style.display="block";
+}
+
+function pause() {
+  audio.pause();
+  playing = false;
+  playIcon.style.display="block";
+  pauseIcon.style.display="none";
+}
+
+playBtn.onclick = ()=> playing ? pause() : start();
+nextBtn.onclick = ()=> loadTrack((current+1)%tracks.length, true);
+prevBtn.onclick = ()=> loadTrack((current-1+tracks.length)%tracks.length, true);
+
+audio.addEventListener("timeupdate", ()=>{
+  if(!dragging && audio.duration){
+    seek.value = (audio.currentTime / audio.duration) * 100;
+    seek.style.background = `linear-gradient(90deg, var(--accent) ${seek.value}%, rgba(255,255,255,0.1) ${seek.value}%)`;
+  }
+  cur.textContent = formatTime(audio.currentTime);
+});
+
+audio.addEventListener("loadedmetadata", ()=>{
+  dur.textContent = formatTime(audio.duration);
+});
+
+seek.addEventListener("input", ()=> dragging = true);
+seek.addEventListener("change", ()=>{
+  dragging = false;
+  audio.currentTime = (seek.value / 100) * audio.duration;
+});
+
+audio.addEventListener("ended", ()=>{
+  const next = (current + 1) % tracks.length;
+  loadTrack(next, true);
+});
+
+loadTrack(0,false);
+
+
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('play', () => audio.play());
+  navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+  navigator.mediaSession.setActionHandler('previoustrack', () => prevBtn.click());
+  navigator.mediaSession.setActionHandler('nexttrack', () => nextBtn.click());
+
+  audio.addEventListener('play', () => {
+    const tr = tracks[current];
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: tr.title,
+      artist: tr.artist,
+      artwork: [
+        { src: 'https://img1.pixhost.to/images/9433/651353716_encore.jpg', sizes: '512x512', type: 'image/jpeg' }
+      ]
+    });
+  });
+}
+</script>
+</body>
+</html>
